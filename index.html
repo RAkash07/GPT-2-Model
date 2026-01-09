@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GPT Chat</title>
+    <style>
+        body {
+            background: #343541;
+            font-family: Arial;
+            color: white;
+            margin: 0;
+        }
+        .chat {
+            max-width: 900px;
+            margin: auto;
+            padding: 20px;
+            min-height: 90vh;
+        }
+        .msg {
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+        .user {
+            background: #444654;
+            margin-left: auto;
+        }
+        .bot {
+            background: #202123;
+        }
+        .input-box {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: #40414f;
+            padding: 15px;
+        }
+        input {
+            width: 80%;
+            padding: 12px;
+            border-radius: 6px;
+            border: none;
+        }
+        button {
+            padding: 12px;
+            background: #10a37f;
+            border: none;
+            color: white;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat" id="chat"></div>
+
+<div class="input-box">
+    <input id="msg" placeholder="Send a message..." />
+    <button onclick="send()">Send</button>
+</div>
+
+<script>
+function send() {
+    let msg = document.getElementById("msg").value;
+    if (!msg) return;
+
+    let chat = document.getElementById("chat");
+    chat.innerHTML += `<div class="msg user">${msg}</div>`;
+    document.getElementById("msg").value = "";
+
+    fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message: msg})
+    })
+    .then(res => res.json())
+    .then(data => {
+        chat.innerHTML += `<div class="msg bot">${data.reply}</div>`;
+        window.scrollTo(0, document.body.scrollHeight);
+    });
+}
+</script>
+
+</body>
+</html>
